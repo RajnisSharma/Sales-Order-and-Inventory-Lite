@@ -1,0 +1,513 @@
+{
+  "info": {
+    "name": "Vikmo – Sales Order & Inventory API",
+    "_postman_id": "vikmo-api-collection-2024",
+    "description": "Complete API demo collection for Vikmo B2B Auto Parts Sales Order & Inventory Management System.\n\n**Setup:**\n1. Start Django server: `python manage.py runserver`\n2. Base URL: `http://127.0.0.1:8000/api`\n3. Run requests in order for best demo flow.\n\n**Flow:** Products → Inventory → Dealers → Orders (Draft → Confirm → Deliver)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api", "type": "string" },
+    { "key": "product_id", "value": "1", "type": "string" },
+    { "key": "dealer_id",  "value": "1", "type": "string" },
+    { "key": "order_id",   "value": "1", "type": "string" }
+  ],
+  "item": [
+
+    {
+      "name": "🛒 Products",
+      "item": [
+
+        {
+          "name": "1. Create Product – Engine Oil 5W-30",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var json = pm.response.json();",
+            "pm.collectionVariables.set('product_id', json.id);",
+            "pm.test('Status 201', () => pm.response.to.have.status(201));",
+            "pm.test('SKU exists', () => pm.expect(json.sku).to.eql('EO-5W30-001'));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"EO-5W30-001\",\n  \"name\": \"Engine Oil 5W-30 (1L)\",\n  \"description\": \"Fully synthetic engine oil for petrol and diesel engines\",\n  \"price\": \"450.00\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "2. Create Product – Air Filter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"AF-UNI-002\",\n  \"name\": \"Universal Air Filter\",\n  \"description\": \"High-flow air filter compatible with most 4-cylinder engines\",\n  \"price\": \"320.00\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "3. Create Product – Brake Pad Set",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"BP-DISC-003\",\n  \"name\": \"Disc Brake Pad Set (Front)\",\n  \"description\": \"OEM-grade ceramic brake pads with low dust formula\",\n  \"price\": \"1200.00\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "4. List All Products",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] }
+          }
+        },
+
+        {
+          "name": "5. Get Single Product",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products/{{product_id}}/", "host": ["{{base_url}}"], "path": ["products", "{{product_id}}", ""] }
+          }
+        },
+
+        {
+          "name": "6. Update Product Price",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/{{product_id}}/", "host": ["{{base_url}}"], "path": ["products", "{{product_id}}", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"EO-5W30-001\",\n  \"name\": \"Engine Oil 5W-30 (1L)\",\n  \"description\": \"Fully synthetic engine oil for petrol and diesel engines\",\n  \"price\": \"499.00\"\n}"
+            }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "📦 Inventory",
+      "item": [
+
+        {
+          "name": "1. List All Inventory",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "var json = pm.response.json();",
+            "pm.test('Has stock_quantity', () => pm.expect(json[0]).to.have.property('quantity'));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/inventory/", "host": ["{{base_url}}"], "path": ["inventory", ""] }
+          }
+        },
+
+        {
+          "name": "2. Stock Up – Engine Oil (50 units)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Quantity updated', () => pm.expect(pm.response.json().quantity).to.eql(50));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/inventory/1/", "host": ["{{base_url}}"], "path": ["inventory", "1", ""] },
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 50\n}" }
+          }
+        },
+
+        {
+          "name": "3. Stock Up – Air Filter (30 units)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/inventory/2/", "host": ["{{base_url}}"], "path": ["inventory", "2", ""] },
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 30\n}" }
+          }
+        },
+
+        {
+          "name": "4. Stock Up – Brake Pads (5 units – Low Stock)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/inventory/3/", "host": ["{{base_url}}"], "path": ["inventory", "3", ""] },
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 5\n}" }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "🏢 Dealers",
+      "item": [
+
+        {
+          "name": "1. Create Dealer – AutoZone Bengaluru",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var json = pm.response.json();",
+            "pm.collectionVariables.set('dealer_id', json.id);",
+            "pm.test('Status 201', () => pm.response.to.have.status(201));",
+            "pm.test('Email correct', () => pm.expect(json.email).to.include('autozone'));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/dealers/", "host": ["{{base_url}}"], "path": ["dealers", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AutoZone Bengaluru\",\n  \"email\": \"orders@autozone.blr.in\",\n  \"phone\": \"+91-80-4567-8901\",\n  \"address\": \"12, Industrial Layout, Peenya, Bengaluru – 560058\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "2. Create Dealer – SpeedParts Chennai",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/dealers/", "host": ["{{base_url}}"], "path": ["dealers", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SpeedParts Chennai\",\n  \"email\": \"procurement@speedparts.ch.in\",\n  \"phone\": \"+91-44-2345-6789\",\n  \"address\": \"34, Ambattur Industrial Estate, Chennai – 600058\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "3. List All Dealers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dealers/", "host": ["{{base_url}}"], "path": ["dealers", ""] }
+          }
+        },
+
+        {
+          "name": "4. Get Dealer Detail (with order history)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dealers/{{dealer_id}}/", "host": ["{{base_url}}"], "path": ["dealers", "{{dealer_id}}", ""] }
+          }
+        },
+
+        {
+          "name": "5. Update Dealer Phone",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/dealers/{{dealer_id}}/", "host": ["{{base_url}}"], "path": ["dealers", "{{dealer_id}}", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AutoZone Bengaluru\",\n  \"email\": \"orders@autozone.blr.in\",\n  \"phone\": \"+91-80-9988-7766\",\n  \"address\": \"12, Industrial Layout, Peenya, Bengaluru – 560058\"\n}"
+            }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "📋 Orders – Happy Path (Draft → Confirm → Deliver)",
+      "item": [
+
+        {
+          "name": "1. Create Draft Order",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var json = pm.response.json();",
+            "pm.collectionVariables.set('order_id', json.id);",
+            "pm.test('Status 201', () => pm.response.to.have.status(201));",
+            "pm.test('Status is draft', () => pm.expect(json.status).to.eql('draft'));",
+            "pm.test('Order number exists', () => pm.expect(json.order_number).to.match(/^ORD-/));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/", "host": ["{{base_url}}"], "path": ["orders", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": 1,\n  \"items\": [\n    {\n      \"product\": 1,\n      \"quantity\": 10\n    },\n    {\n      \"product\": 2,\n      \"quantity\": 5\n    }\n  ]\n}"
+            }
+          }
+        },
+
+        {
+          "name": "2. List All Orders",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/orders/", "host": ["{{base_url}}"], "path": ["orders", ""] }
+          }
+        },
+
+        {
+          "name": "3. Get Order Detail",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "var json = pm.response.json();",
+            "pm.test('Has items', () => pm.expect(json.items).to.be.an('array').with.lengthOf.at.least(1));",
+            "pm.test('Has total_amount', () => pm.expect(json.total_amount).to.exist);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", ""] }
+          }
+        },
+
+        {
+          "name": "4. Edit Draft Order (add Brake Pads)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": 1,\n  \"items\": [\n    {\n      \"product\": 1,\n      \"quantity\": 10\n    },\n    {\n      \"product\": 2,\n      \"quantity\": 5\n    },\n    {\n      \"product\": 3,\n      \"quantity\": 2\n    }\n  ]\n}"
+            }
+          }
+        },
+
+        {
+          "name": "5. ✅ Confirm Order (deducts stock)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Status is confirmed', () => pm.expect(pm.response.json().status).to.eql('confirmed'));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/confirm/", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "confirm", ""] },
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+
+        {
+          "name": "6. 🚚 Deliver Order",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Status is delivered', () => pm.expect(pm.response.json().status).to.eql('delivered'));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/deliver/", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "deliver", ""] },
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "⚠️ Orders – Edge Cases & Validation",
+      "item": [
+
+        {
+          "name": "1. Filter Orders by Status (draft)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/orders/?status=draft",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ""],
+              "query": [{ "key": "status", "value": "draft" }]
+            }
+          }
+        },
+
+        {
+          "name": "2. Filter Orders by Dealer",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/orders/?dealer=1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ""],
+              "query": [{ "key": "dealer", "value": "1" }]
+            }
+          }
+        },
+
+        {
+          "name": "3. ❌ Confirm Already-Confirmed Order (should fail)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));",
+            "pm.test('Error message present', () => pm.expect(pm.response.json().error).to.exist);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/confirm/", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "confirm", ""] },
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+
+        {
+          "name": "4. ❌ Edit Confirmed Order (should fail)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": 1,\n  \"items\": [{ \"product\": 1, \"quantity\": 999 }]\n}"
+            }
+          }
+        },
+
+        {
+          "name": "5. ❌ Order with Insufficient Stock (should fail)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 201 (draft created)', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('bad_order_id', pm.response.json().id);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/", "host": ["{{base_url}}"], "path": ["orders", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": 2,\n  \"items\": [\n    {\n      \"product\": 1,\n      \"quantity\": 9999\n    }\n  ]\n}"
+            }
+          }
+        },
+
+        {
+          "name": "6. ❌ Confirm Order – Insufficient Stock (expect 400 + stock error)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));",
+            "pm.test('Stock error present', () => pm.expect(pm.response.json().stock_errors).to.exist);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/orders/{{bad_order_id}}/confirm/",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "{{bad_order_id}}", "confirm", ""]
+            },
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+
+        {
+          "name": "7. ❌ Deliver Draft Order (should fail – not confirmed)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/orders/{{bad_order_id}}/deliver/",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "{{bad_order_id}}", "deliver", ""]
+            },
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+
+        {
+          "name": "8. ❌ Duplicate SKU Product (should fail)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"EO-5W30-001\",\n  \"name\": \"Duplicate SKU Test\",\n  \"description\": \"This should fail\",\n  \"price\": \"100.00\"\n}"
+            }
+          }
+        },
+
+        {
+          "name": "9. ❌ Create Order with Zero Quantity (should fail)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/orders/", "host": ["{{base_url}}"], "path": ["orders", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": 1,\n  \"items\": [\n    {\n      \"product\": 1,\n      \"quantity\": 0\n    }\n  ]\n}"
+            }
+          }
+        },
+
+        {
+          "name": "10. ❌ Delete Product with Active Orders (should fail)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Should return 400', () => pm.response.to.have.status(400));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/products/1/", "host": ["{{base_url}}"], "path": ["products", "1", ""] }
+          }
+        }
+
+      ]
+    },
+
+    {
+      "name": "🔍 Verify Final State",
+      "item": [
+
+        {
+          "name": "1. Check Inventory After Confirmation",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "var inv = pm.response.json();",
+            "pm.test('Engine Oil stock reduced', () => pm.expect(inv[0].quantity).to.be.lessThan(50));"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/inventory/", "host": ["{{base_url}}"], "path": ["inventory", ""] }
+          }
+        },
+
+        {
+          "name": "2. List Delivered Orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/orders/?status=delivered",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ""],
+              "query": [{ "key": "status", "value": "delivered" }]
+            }
+          }
+        },
+
+        {
+          "name": "3. Dealer Full History",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dealers/{{dealer_id}}/", "host": ["{{base_url}}"], "path": ["dealers", "{{dealer_id}}", ""] }
+          }
+        }
+
+      ]
+    }
+
+  ]
+}
